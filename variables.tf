@@ -19,6 +19,22 @@ EOT
     encryption_scope_override_enabled = optional(bool)
     metadata                          = optional(map(string))
   }))
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_containers : (
+        (can(regex("^\\$root$|^\\$web$|^[0-9a-z-]+$", v.name))) && (length(v.name) >= 3 && length(v.name) <= 63) && (!can(regex("^-", v.name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_containers : (
+        v.default_encryption_scope == null || (can(regex("^[0-9a-zA-Z]{4,63}$", v.default_encryption_scope)))
+      )
+    ])
+    error_message = "must be alphanumeric, and between 4 to 63 characters"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
