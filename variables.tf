@@ -9,6 +9,11 @@ Optional:
     - default_encryption_scope
     - encryption_scope_override_enabled
     - metadata
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -18,6 +23,12 @@ EOT
     default_encryption_scope          = optional(string)
     encryption_scope_override_enabled = optional(bool)
     metadata                          = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
